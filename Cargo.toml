@@ -1,0 +1,17 @@
+[package]
+name = "advent_2026"
+version = "0.1.0"
+authors = ["pierreyoda@users.noreply.github.com"]
+edition = "2024"
+
+[lib]
+name = "advent_2026_common"
+path = "src/lib/lib.rs"
+
+[[bin]]
+name = "day-1"
+path = "src/day-1/main.rs"
+
+[dependencies]
+anyhow = "1.0.105"
+colored = "3.1.1"
