@@ -52,7 +52,7 @@ fn main() -> Result<()> {
     })?;
 
     // Part 2
-    run_day_puzzle_solver(1, DayPuzzlePart::One, b'\n', |input: Vec<Item>| {
+    run_day_puzzle_solver(1, DayPuzzlePart::Two, b'\n', |input: Vec<Item>| {
         Ok(items_ids_analysis(
             &input.iter().map(|i| i.id).collect::<Vec<ItemIdScalar>>(),
             true,
