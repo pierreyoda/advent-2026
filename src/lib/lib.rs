@@ -11,7 +11,8 @@ use colored::*;
 
 fn parse_inputs_from_file<T, P>(path: P, separator: u8) -> Result<Vec<T>>
 where
-    T: TryFrom<String, Error = Error>,
+    T: TryFrom<String>,
+    Error: From<T::Error>,
     P: AsRef<Path>,
 {
     let file = File::open(path)?;
@@ -59,7 +60,8 @@ pub fn run_day_puzzle_solver<T, C, O>(
     compute: C,
 ) -> Result<O>
 where
-    T: TryFrom<String, Error = Error>,
+    T: TryFrom<String>,
+    Error: From<T::Error>,
     C: FnOnce(Vec<T>) -> Result<O>,
     O: Debug,
 {
