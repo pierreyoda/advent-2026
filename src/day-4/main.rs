@@ -1,5 +1,5 @@
 use advent_2026_common::{DayPuzzlePart, run_day_puzzle_solver};
-use anyhow::Result;
+use anyhow::{Error, Result, anyhow};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum BarcodeColor {
@@ -13,7 +13,7 @@ enum BarcodeColor {
 }
 
 impl TryFrom<char> for BarcodeColor {
-    type Error = anyhow::Error;
+    type Error = Error;
 
     fn try_from(value: char) -> Result<Self> {
         match value {
@@ -24,7 +24,7 @@ impl TryFrom<char> for BarcodeColor {
             'b' => Ok(BarcodeColor::Blue),
             'v' => Ok(BarcodeColor::Violet),
             '?' => Ok(BarcodeColor::Unknown),
-            _ => Err(anyhow::anyhow!("Invalid BarcodeColor character: {}", value)),
+            _ => Err(anyhow!("Invalid BarcodeColor character: {}", value)),
         }
     }
 }
@@ -35,7 +35,7 @@ struct Barcode {
 }
 
 impl TryFrom<String> for Barcode {
-    type Error = anyhow::Error;
+    type Error = Error;
 
     fn try_from(value: String) -> Result<Self> {
         let colors = value
@@ -43,7 +43,7 @@ impl TryFrom<String> for Barcode {
             .map(BarcodeColor::try_from)
             .collect::<Result<Vec<_>>>()?;
         if colors.is_empty() {
-            return Err(anyhow::anyhow!("A Barcode cannot be empty"));
+            return Err(anyhow!("A Barcode cannot be empty"));
         }
         Ok(Barcode { colors })
     }

@@ -99,6 +99,52 @@ impl Map {
         }
         squares
     }
+
+    /// Counts the squares whose four corners are trees, at any rotation
+    /// (grid-aligned squares included).
+    ///
+    /// A square is described by one corner `(x, y)` and the edge leaving it,
+    /// going `a` columns across and `b` rows down. The next edge is the same
+    /// vector turned by 90 degrees, `(-b, a)`, which gives the four corners:
+    ///
+    /// ```text
+    /// (x, y)          (x + a, y + b)
+    /// (x - b, y + a)  (x + a - b, y + a + b)
+    /// ```
+    ///
+    /// With `a >= 1` and `b >= 0`, each square is found from exactly one of its
+    /// corners, so none is counted twice. `b == 0` is the grid-aligned case.
+    fn count_squares_rotating(&self) -> usize {
+        let mut squares = 0;
+        for y in 0..self.height {
+            for x in 0..self.width {
+                if !self.is_tree_at(&MapCoordinates { x, y }) {
+                    continue;
+                }
+                // `x - b` must not go past the left edge
+                for b in 0..=x {
+                    // `x + a` must stay within the width, `y + a + b` within the height
+                    for a in 1..self.width - x {
+                        if y + a + b >= self.height {
+                            break;
+                        }
+                        let other_corners = [
+                            MapCoordinates { x: x + a, y: y + b },
+                            MapCoordinates { x: x - b, y: y + a },
+                            MapCoordinates {
+                                x: x + a - b,
+                                y: y + a + b,
+                            },
+                        ];
+                        if other_corners.iter().all(|coords| self.is_tree_at(coords)) {
+                            squares += 1;
+                        }
+                    }
+                }
+            }
+        }
+        squares
+    }
 }
 
 fn main() -> Result<()> {
@@ -107,6 +153,13 @@ fn main() -> Result<()> {
         let raw_map = input.join("\n");
         let map = Map::try_from(raw_map)?;
         Ok(map.count_squares())
+    })?;
+
+    // Part 2
+    run_day_puzzle_solver(3, DayPuzzlePart::Two, b'\n', |input: Vec<String>| {
+        let raw_map = input.join("\n");
+        let map = Map::try_from(raw_map)?;
+        Ok(map.count_squares_rotating())
     })?;
 
     Ok(())
@@ -357,5 +410,109 @@ mod tests {
             .count_squares(),
             30
         );
+    }
+
+    #[test]
+    fn test_map_count_squares_rotating() {
+        let expected_squares: [(&str, usize); 8] = [
+            (
+                r#"
+                    #...#
+                    .....
+                    .....
+                    .....
+                    #...#
+                "#,
+                1,
+            ),
+            (
+                r#"
+                    .#...
+                    ....#
+                    .....
+                    #....
+                    ...#.
+                "#,
+                1,
+            ),
+            (
+                r#"
+                    ..#..
+                    .....
+                    #...#
+                    .....
+                    ..#..
+                "#,
+                1,
+            ),
+            (
+                r#"
+                    ....#..
+                    .......
+                    #......
+                    .......
+                    ......#
+                    .......
+                    ..#....
+                "#,
+                1,
+            ),
+            (
+                r#"
+                    #..#..#
+                    .......
+                    .......
+                    #..#..#
+                    .......
+                    .......
+                    #..#..#
+                "#,
+                6,
+            ),
+            (
+                r#"
+                    ..#....
+                    ....#..
+                    .#....#
+                    ...#...
+                    #....#.
+                    ..#....
+                    ....#..
+                "#,
+                6,
+            ),
+            (
+                r#"
+                    #.###
+                    .##.#
+                    ##.##
+                    .#.#.
+                    .##.#
+                "#,
+                5,
+            ),
+            (
+                r#"
+                    #######
+                    #######
+                    #######
+                    #######
+                    #######
+                    #######
+                    #######
+                "#,
+                196,
+            ),
+        ];
+
+        for (map_str, expected_count) in expected_squares {
+            let map = Map::try_from(map_str.trim().to_string()).unwrap();
+            let actual_count = map.count_squares_rotating();
+            assert_eq!(
+                actual_count, expected_count,
+                "squares counted={} instead of {} for map: {:?}",
+                actual_count, expected_count, map
+            );
+        }
     }
 }
